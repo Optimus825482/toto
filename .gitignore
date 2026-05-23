@@ -1,0 +1,38 @@
+# Build outputs
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+
+# Test results and coverage
+TestResults/
+coverage.cobertura.xml
+*.trx
+*.coverage
+*.coveragexml
+
+# IDE/user files
+.vs/
+.vscode/.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local screenshots/artifacts
+/Ekran görüntüsü *.png
+/KUPON.png
+/maclistesi.png
+
+# Local maintenance scripts
+/fix_*.ps1
+/debug_*.ps1
+/check_lines.ps1
+/remove_*.ps1
+
+# Claude/local workflow state
+.claude/settings.local.json

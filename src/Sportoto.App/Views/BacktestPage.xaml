@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Sportoto.App.ViewModels"
+             x:Class="Sportoto.App.Views.BacktestPage"
+             x:DataType="vm:BacktestViewModel"
+             Title="Backtest" BackgroundColor="#1a1a2e">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="15" RowSpacing="8">
+        
+        <Label Grid.Row="0" Text="Backtest" FontSize="24" FontAttributes="Bold"
+               TextColor="#e94560" HorizontalOptions="Center" />
+        <Label Grid.Row="1" Text="{Binding StatusText}" FontSize="12" TextColor="#888"
+               HorizontalOptions="Center" />
+
+        <!-- Hafta seç + buton -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Picker ItemsSource="{Binding AvailableWeeks}" SelectedItem="{Binding SelectedWeek}"
+                    ItemDisplayBinding="{Binding Label}" Title="Hafta seçin"
+                    TextColor="White" TitleColor="#888" BackgroundColor="#16213e" />
+            <Button Grid.Column="1" Text="▶ Listeyi Çek ve Backtest"
+                    Command="{Binding FetchAndBacktestCommand}"
+                    BackgroundColor="#0f3460" TextColor="White" Padding="12,10" FontSize="13" />
+        </Grid>
+
+        <ActivityIndicator Grid.Row="3" IsVisible="{Binding IsLoading}"
+                           IsRunning="{Binding IsLoading}" Color="#4ecca3" VerticalOptions="Start" />
+
+        <!-- Sonuçlar -->
+        <ScrollView Grid.Row="3" IsVisible="{Binding HasResults}">
+            <VerticalStackLayout Spacing="8">
+                <!-- Model karşılaştırma tablosu -->
+                <Label Text="Model Karşılaştırması" FontSize="16" FontAttributes="Bold" TextColor="White" />
+                <CollectionView ItemsSource="{Binding ModelResults}" HeightRequest="300">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ModelResultItem">
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" Padding="8,4"
+                                  BackgroundColor="#16213e" ColumnSpacing="10">
+                                <Label Text="{Binding ModelName}" FontSize="13" TextColor="White" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="{Binding Accuracy}" FontSize="12"
+                                       TextColor="#4ecca3" VerticalOptions="Center" />
+                                <Label Grid.Column="2" Text="{Binding Rps, StringFormat='RPS:{0}'}"
+                                       FontSize="11" TextColor="#FFD700" VerticalOptions="Center" />
+                                <Label Grid.Column="3" Text="{Binding Correct}" FontSize="11"
+                                       TextColor="#888" VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- Maç listesi -->
+                <Label Text="Maç Sonuçları" FontSize="14" FontAttributes="Bold" TextColor="White" />
+                <CollectionView ItemsSource="{Binding WeekMatches}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BacktestMatchItem">
+                            <Grid ColumnDefinitions="*,Auto" Padding="8,3" BackgroundColor="#16213e">
+                                <Label Text="{Binding Display}" FontSize="13" TextColor="White" />
+                                <Label Grid.Column="1" Text="{Binding ActualResult}" FontSize="13"
+                                       TextColor="#4ecca3" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

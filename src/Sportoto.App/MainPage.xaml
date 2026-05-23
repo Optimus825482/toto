@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Sportoto.App.MainPage"
+             BackgroundColor="#1a1a2e">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20">
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="5" Padding="0,20,0,10">
+            <Label Text="Sportoto Tahmin Sistemi"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="#e94560"
+                   HorizontalOptions="Center" />
+            <Label Text="Yapay Zeka Destekli Spor Tahminleri"
+                   FontSize="14"
+                   TextColor="#888"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <!-- Main Content -->
+        <Border Grid.Row="1" BackgroundColor="#16213e" Stroke="#0f3460"
+                StrokeShape="RoundRectangle 12" Padding="20" Margin="0,10,0,10">
+            <VerticalStackLayout Spacing="15" VerticalOptions="Center">
+                <Label Text="Hoş Geldiniz!"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       HorizontalOptions="Center" />
+
+                <Label Text="Sistem hazır. Veritabanı bağlantısı başarılı."
+                       FontSize="14"
+                       TextColor="#4ecca3"
+                       HorizontalOptions="Center" />
+
+                <Label x:Name="StatusLabel"
+                       Text="Durum kontrol ediliyor..."
+                       FontSize="13"
+                       TextColor="#888"
+                       HorizontalOptions="Center" />
+
+                <Button x:Name="BtnTestConnection"
+                        Text="Veritabanı Bağlantısını Test Et"
+                        Clicked="OnTestConnectionClicked"
+                        BackgroundColor="#0f3460"
+                        TextColor="White"
+                        CornerRadius="8"
+                        Padding="15,10"
+                        HorizontalOptions="Center" />
+
+                <ActivityIndicator x:Name="LoadingIndicator"
+                                   IsVisible="False"
+                                   IsRunning="False"
+                                   Color="#4ecca3" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Footer -->
+        <Label Grid.Row="2" Text="v1.0 | Sportoto Tahmin Sistemi"
+               FontSize="11" TextColor="#555"
+               HorizontalOptions="Center" Padding="0,10" />
+    </Grid>
+
+</ContentPage>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Sportoto.App.ViewModels"
+             x:Class="Sportoto.App.Views.MatchListPage"
+             x:DataType="vm:MatchListViewModel"
+             Title="Maç Listesi" BackgroundColor="#0d1117">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="12" RowSpacing="8">
+        
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="6" Padding="0,8">
+            <Label Text="Haftanın Maçları" FontSize="22" FontAttributes="Bold"
+                   TextColor="#58a6ff" HorizontalOptions="Center" />
+            <Label Text="{Binding WeekInfo}" FontSize="12" TextColor="#8b949e"
+                   HorizontalOptions="Center" />
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
+                <Button Text="🔄" Command="{Binding RefreshCommand}"
+                        BackgroundColor="#21262d" TextColor="#c9d1d9"
+                        FontSize="16" WidthRequest="50" HeightRequest="40" />
+                <Button Text="{Binding UpdateButtonText}"
+                        Command="{Binding UpdateListCommand}"
+                        BackgroundColor="#238636" TextColor="White"
+                        FontSize="13" Padding="16,8" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+
+        <!-- Match List -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Matches}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:MatchItem">
+                    <Border BackgroundColor="#161b22" Stroke="#30363d"
+                            StrokeShape="RoundRectangle 8" Padding="12,10" Margin="0,3">
+                        <Grid ColumnDefinitions="32,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="3" ColumnSpacing="10">
+                            
+                            <!-- Match order number -->
+                            <Border Grid.Column="0" Grid.RowSpan="2"
+                                    BackgroundColor="#21262d" StrokeShape="RoundRectangle 6"
+                                    WidthRequest="30" HeightRequest="30" VerticalOptions="Center">
+                                <Label Text="{Binding Display}" FontSize="13" FontAttributes="Bold"
+                                       TextColor="#8b949e" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+
+                            <!-- Teams -->
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" HorizontalOptions="Center" Spacing="2">
+                                <Label Text="{Binding HomeTeam}" FontSize="14" FontAttributes="Bold"
+                                       TextColor="#e6edf3" HorizontalOptions="Center" />
+                                <Label Text="vs" FontSize="10" TextColor="#484f58" HorizontalOptions="Center" />
+                                <Label Text="{Binding AwayTeam}" FontSize="14"
+                                       TextColor="#c9d1d9" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+
+                            <!-- Score/Result -->
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="Center">
+                                <Label Text="{Binding Score}" FontSize="16" FontAttributes="Bold"
+                                       TextColor="#58a6ff" HorizontalOptions="Center" />
+                                <Label Text="{Binding Result}" FontSize="12"
+                                       TextColor="#3fb950" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+
+                            <!-- Date row -->
+                            <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
+                                   Text="{Binding Date}" FontSize="11" TextColor="#484f58"
+                                   HorizontalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="Henüz maç yüklenmedi. 'Listeyi Güncelle' butonuna tıklayın."
+                       FontSize="14" TextColor="#8b949e"
+                       HorizontalOptions="Center" VerticalOptions="Center" Margin="0,40" />
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <ActivityIndicator Grid.Row="2" IsVisible="{Binding IsLoading}"
+                           IsRunning="{Binding IsLoading}" Color="#58a6ff" />
+    </Grid>
+</ContentPage>

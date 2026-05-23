@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Sportoto.App.ViewModels"
+             xmlns:conv="clr-namespace:Sportoto.App.Converters"
+             x:Class="Sportoto.App.Views.PredictionPage"
+             x:DataType="vm:PredictionViewModel"
+             Title="Tahmin" BackgroundColor="#0d1117">
+
+    <ContentPage.Resources>
+        <conv:InvertBoolConverter x:Key="invertBool" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*">
+
+        <!-- ============ STATE 1: Match List ============ -->
+        <Grid IsVisible="{Binding IsAnalyzing, Converter={StaticResource invertBool}}"
+              RowDefinitions="Auto,*" Padding="16,8" RowSpacing="8">
+
+            <!-- Header -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Padding="0,4,0,4">
+                <Label Text="⚽ Tahmin" FontSize="22" FontAttributes="Bold" TextColor="#58a6ff" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="🔄 Yenile" Command="{Binding LoadCommand}" BackgroundColor="#21262d" TextColor="#c9d1d9" FontSize="12" Padding="12,6" />
+                <Button Grid.Column="2" Text="📥 Güncelle" Command="{Binding UpdateFromApiCommand}" BackgroundColor="#238636" TextColor="White" FontSize="12" Padding="12,6" />
+            </Grid>
+            <ActivityIndicator Grid.Row="0" IsVisible="{Binding IsLoading}" IsRunning="{Binding IsLoading}" Color="#58a6ff" Margin="0,40,0,0" />
+
+            <!-- Match List -->
+            <CollectionView Grid.Row="1" ItemsSource="{Binding MatchList}" SelectionMode="Single" SelectionChanged="OnMatchSelected">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PredictionMatchItem">
+                        <Border BackgroundColor="#161b22" Stroke="#30363d" StrokeShape="RoundRectangle 10" Padding="14,10" Margin="0,3">
+                            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                                <!-- Üst satır: TarihSaar + MS etiketi -->
+                                <Label Grid.Row="0" Grid.Column="0" TextColor="#58a6ff" FontSize="12" FontAttributes="Bold" LineBreakMode="NoWrap" HorizontalOptions="Start" VerticalOptions="Center">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding DateStr}" TextColor="#e6edf3" />
+                                            <Span Text="  " />
+                                            <Span Text="{Binding DayShort}" TextColor="#58a6ff" />
+                                            <Span Text="  " />
+                                            <Span Text="{Binding Time}" TextColor="#58a6ff" FontSize="15" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <!-- Sağ üst: Skor (yeşil kutu) -->
+                                <Border Grid.Row="0" Grid.Column="1" BackgroundColor="#238636" StrokeShape="RoundRectangle 6" Padding="10,4" VerticalOptions="Center" HorizontalOptions="End"
+                                        IsVisible="{Binding IsPlayed}">
+                                    <Label Text="{Binding Score}" FontSize="14" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                                </Border>
+
+                                <!-- Alt satır: Takımlar + sonuç etiketi -->
+                                <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                                    <Label Grid.Column="0" Text="{Binding Display}" FontSize="16" FontAttributes="Bold" TextColor="#e6edf3" LineBreakMode="NoWrap" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding ResultTag}" FontSize="11" FontAttributes="Bold" TextColor="#3fb950" VerticalOptions="Center" IsVisible="{Binding IsPlayed}" Margin="6,0,0,0" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Margin="0,60" Spacing="10">
+                        <Label Text="📋" FontSize="40" HorizontalOptions="Center" />
+                        <Label Text="Henüz maç yüklenmedi" FontSize="16" TextColor="#8b949e" HorizontalOptions="Center" />
+                        <Label Text="📥 Güncelle butonuna tıklayın" FontSize="13" TextColor="#484f58" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </Grid>
+
+        <!-- ============ STATE 2: Analysis Results ============ -->
+        <ScrollView IsVisible="{Binding IsAnalyzing}">
+            <VerticalStackLayout Spacing="8" Padding="12">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4,0,4">
+                    <Button Text="← Geri" Command="{Binding GoBackCommand}" BackgroundColor="#21262d" TextColor="#c9d1d9" FontSize="13" Padding="12,6" />
+                    <Label Grid.Column="1" Text="{Binding StatusText}" FontSize="14" FontAttributes="Bold" TextColor="#58a6ff" VerticalOptions="Center" HorizontalOptions="Center" />
+                </Grid>
+                <ActivityIndicator IsVisible="{Binding IsLoading}" IsRunning="{Binding IsLoading}" Color="#58a6ff" />
+                <Border BackgroundColor="#1c2541" Stroke="#58a6ff" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" Padding="12,10"
+                        BindingContext="{Binding EnsembleCard}" x:DataType="vm:PredictionCard">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding ModelName}" FontSize="14" FontAttributes="Bold" TextColor="#58a6ff" HorizontalOptions="Center" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6" HeightRequest="100">
+                            <VerticalStackLayout Grid.Column="0" VerticalOptions="End" Spacing="2">
+                                <Label Text="{Binding Home}" FontSize="15" FontAttributes="Bold" TextColor="#3fb950" HorizontalOptions="Center" />
+                                <BoxView Color="#3fb950" HeightRequest="{Binding HomeBar}" CornerRadius="6,6,0,0" VerticalOptions="End" />
+                                <Label Text="MS1" FontSize="10" TextColor="#8b949e" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="End" Spacing="2">
+                                <Label Text="{Binding Draw}" FontSize="15" FontAttributes="Bold" TextColor="#d29922" HorizontalOptions="Center" />
+                                <BoxView Color="#d29922" HeightRequest="{Binding DrawBar}" CornerRadius="6,6,0,0" VerticalOptions="End" />
+                                <Label Text="MS0" FontSize="10" TextColor="#8b949e" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="End" Spacing="2">
+                                <Label Text="{Binding Away}" FontSize="15" FontAttributes="Bold" TextColor="#f85149" HorizontalOptions="Center" />
+                                <BoxView Color="#f85149" HeightRequest="{Binding AwayBar}" CornerRadius="6,6,0,0" VerticalOptions="End" />
+                                <Label Text="MS2" FontSize="10" TextColor="#8b949e" HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Label Text="{Binding Predicted, StringFormat='▶ Tahmin: {0}'}" FontSize="12" FontAttributes="Bold" TextColor="#3fb950" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+                <CollectionView ItemsSource="{Binding PredictionCards}">
+                    <CollectionView.ItemsLayout>
+                        <GridItemsLayout Orientation="Vertical" Span="3" HorizontalItemSpacing="4" VerticalItemSpacing="4" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PredictionCard">
+                            <Border BackgroundColor="#161b22" Stroke="#30363d" StrokeShape="RoundRectangle 8" Padding="6,5">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding ModelName}" FontSize="9" FontAttributes="Bold" TextColor="#e6edf3" HorizontalOptions="Center" MaxLines="1" LineBreakMode="TailTruncation" />
+                                    <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="1" ColumnDefinitions="*,24">
+                                        <BoxView Grid.Row="0" Color="#3fb950" WidthRequest="{Binding HomeBar}" HeightRequest="5" CornerRadius="2" HorizontalOptions="Start" VerticalOptions="Center" />
+                                        <Label Grid.Row="0" Grid.Column="1" Text="{Binding Home}" FontSize="8" TextColor="#e6edf3" VerticalOptions="Center" />
+                                        <BoxView Grid.Row="1" Color="#d29922" WidthRequest="{Binding DrawBar}" HeightRequest="5" CornerRadius="2" HorizontalOptions="Start" VerticalOptions="Center" />
+                                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Draw}" FontSize="8" TextColor="#e6edf3" VerticalOptions="Center" />
+                                        <BoxView Grid.Row="2" Color="#f85149" WidthRequest="{Binding AwayBar}" HeightRequest="5" CornerRadius="2" HorizontalOptions="Start" VerticalOptions="Center" />
+                                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Away}" FontSize="8" TextColor="#e6edf3" VerticalOptions="Center" />
+                                    </Grid>
+                                    <Label Text="{Binding Predicted, StringFormat='▶ {0}'}" FontSize="9" FontAttributes="Bold" TextColor="#58a6ff" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+</ContentPage>

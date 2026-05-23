@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Sportoto.App.ViewModels"
+             xmlns:conv="clr-namespace:Sportoto.App.Converters"
+             x:Class="Sportoto.App.Views.CouponPage"
+             x:DataType="vm:CouponViewModel"
+             Title="Kupon" BackgroundColor="#f5f0e8">
+
+    <ContentPage.Resources>
+        <conv:BoolToColorConverter x:Key="BoolToColor" />
+        <Color x:Key="Primary">#1a5276</Color>
+        <Color x:Key="Accent">#c0392b</Color>
+        <Color x:Key="Success">#27ae60</Color>
+        <Color x:Key="Warning">#e67e22</Color>
+        <Color x:Key="LightBg">#fef9f0</Color>
+        <Color x:Key="DarkBg">#2c3e50</Color>
+        <Color x:Key="Muted">#7f8c8d</Color>
+        <Color x:Key="Border">#d5c8b5</Color>
+        <Color x:Key="CellBg">#fffdf7</Color>
+        <Color x:Key="HeaderBg">#34495e</Color>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- ===== ÜST BAR ===== -->
+        <Grid Grid.Row="0" Padding="12,8" BackgroundColor="{StaticResource DarkBg}"
+              ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <VerticalStackLayout>
+                <Label Text="🎫 SPOR TOTO KUPONU" FontSize="18" FontAttributes="Bold" TextColor="White" />
+                <Label Text="{Binding StatusText}" FontSize="11" TextColor="#bdc3c7" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1" Text="🔄" Command="{Binding LoadCommand}"
+                    BackgroundColor="#34495e" TextColor="White" FontSize="14" Padding="8,4" />
+            <Button Grid.Column="2" Text="📥" Command="{Binding LoadCommand}"
+                    BackgroundColor="{StaticResource Success}" TextColor="White" FontSize="14" Padding="8,4" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="10" Padding="10">
+
+                <!-- ===== STRATEJİ + AYARLAR ===== -->
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6">
+                    <Button Text="🎲 Otomatik" Command="{Binding GenerateAutoCouponCommand}"
+                            BackgroundColor="{StaticResource Primary}" TextColor="White" FontSize="11" Padding="6,4" />
+                    <Button Grid.Column="1" Text="🎯 Sistemli"
+                            Command="{Binding GenerateSystemCouponCommand}"
+                            BackgroundColor="#8e44ad" TextColor="White" FontSize="11" Padding="6,4" />
+                    <Button Grid.Column="2" Text="🖊️ Manuel"
+                            Command="{Binding SelectStrategyCommand}" CommandParameter="2"
+                            BackgroundColor="{StaticResource Warning}" TextColor="White" FontSize="11" Padding="6,4" />
+                    <Button Grid.Column="3" Text="🎫 OLUŞTUR"
+                            Command="{Binding GenerateCouponCommand}"
+                            BackgroundColor="{StaticResource Accent}" TextColor="White"
+                            FontSize="12" FontAttributes="Bold" Padding="6,4" />
+                </Grid>
+
+                <!-- Misli + Banko -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Border Stroke="{StaticResource Border}" StrokeShape="RoundRectangle 8" Padding="8,4" BackgroundColor="White">
+                        <VerticalStackLayout>
+                            <Label Text="MİSLİ" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Muted}" HorizontalOptions="Center" />
+                            <Entry Text="{Binding Misli}" Keyboard="Numeric" FontSize="16" FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center" TextColor="{StaticResource Primary}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Stroke="{StaticResource Border}" StrokeShape="RoundRectangle 8" Padding="8,4" BackgroundColor="White">
+                        <VerticalStackLayout>
+                            <Label Text="BANKO" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource Muted}" HorizontalOptions="Center" />
+                            <Entry Text="{Binding BankoCount}" Keyboard="Numeric" FontSize="16" FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center" TextColor="{StaticResource Primary}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <ActivityIndicator IsVisible="{Binding IsLoading}" IsRunning="{Binding IsLoading}" Color="{StaticResource Primary}" />
+
+                <!-- ===== MAÇ TABLOSU (SPOR TOTO FORMATI) ===== -->
+                <Border Stroke="{StaticResource Border}" StrokeShape="RoundRectangle 8" Padding="0" BackgroundColor="White">
+                    <VerticalStackLayout Spacing="0">
+
+                        <!-- Tablo başlığı -->
+                        <Grid BackgroundColor="{StaticResource HeaderBg}" Padding="8,6"
+                              ColumnDefinitions="40,*,45,45,45,45">
+                            <Label Grid.Column="0" Text="No" FontSize="10" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                            <Label Grid.Column="1" Text="MAÇ" FontSize="10" FontAttributes="Bold" TextColor="White" />
+                            <Label Grid.Column="2" Text="1" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Success}" HorizontalOptions="Center" />
+                            <Label Grid.Column="3" Text="0" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Warning}" HorizontalOptions="Center" />
+                            <Label Grid.Column="4" Text="2" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Accent}" HorizontalOptions="Center" />
+                            <Label Grid.Column="5" Text="A/B/C/D" FontSize="9" FontAttributes="Bold" TextColor="#bdc3c7" HorizontalOptions="Center" />
+                        </Grid>
+
+                        <!-- Maç satırları -->
+                        <CollectionView ItemsSource="{Binding Matches}">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CouponMatchItem">
+                                    <Grid ColumnDefinitions="40,*,45,45,45,45" Padding="6,4" MinimumHeightRequest="44"
+                                          BackgroundColor="{StaticResource CellBg}">
+                                        <BoxView Grid.ColumnSpan="6" HeightRequest="0.5" Color="{StaticResource Border}" VerticalOptions="Start" />
+
+                                        <!-- Maç no -->
+                                        <Label Grid.Column="0" Text="{Binding MatchOrder}" FontSize="12" FontAttributes="Bold"
+                                               TextColor="{StaticResource Primary}" VerticalOptions="Center" HorizontalOptions="Center" />
+
+                                        <!-- Takım isimleri -->
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="0">
+                                            <Label Text="{Binding HomeTeamName}" FontSize="11" FontAttributes="Bold"
+                                                   TextColor="#2c3e50" LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding AwayTeamName}" FontSize="11"
+                                                   TextColor="{StaticResource Muted}" LineBreakMode="TailTruncation" />
+                                        </VerticalStackLayout>
+
+                                        <!-- Seçim 1 (Ev sahibi) -->
+                                        <Button Grid.Column="2" Text="1"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CouponViewModel}}, Path=ToggleOutcome1Command}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{Binding Select1, Converter={StaticResource BoolToColor}}"
+                                                TextColor="White" FontSize="12" FontAttributes="Bold"
+                                                HeightRequest="30" WidthRequest="36" Padding="0" CornerRadius="4" />
+
+                                        <!-- Seçim 0 (Beraberlik) -->
+                                        <Button Grid.Column="3" Text="0"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CouponViewModel}}, Path=ToggleOutcome0Command}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{Binding Select0, Converter={StaticResource BoolToColor}}"
+                                                TextColor="White" FontSize="12" FontAttributes="Bold"
+                                                HeightRequest="30" WidthRequest="36" Padding="0" CornerRadius="4" />
+
+                                        <!-- Seçim 2 (Deplasman) -->
+                                        <Button Grid.Column="4" Text="2"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CouponViewModel}}, Path=ToggleOutcome2Command}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{Binding Select2, Converter={StaticResource BoolToColor}}"
+                                                TextColor="White" FontSize="12" FontAttributes="Bold"
+                                                HeightRequest="30" WidthRequest="36" Padding="0" CornerRadius="4" />
+
+                                        <!-- Seçim özeti -->
+                                        <Label Grid.Column="5" Text="{Binding DisplaySelection}" FontSize="9" FontAttributes="Bold"
+                                               TextColor="{StaticResource Primary}" VerticalOptions="Center" HorizontalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ===== KUPON SONUCU ===== -->
+                <Border Stroke="{StaticResource Success}" StrokeThickness="2" StrokeShape="RoundRectangle 10"
+                        Padding="12,10" BackgroundColor="{StaticResource LightBg}"
+                        IsVisible="{Binding HasResult}">
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{Binding CouponLabel}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+                            <Border Grid.Column="1" BackgroundColor="{StaticResource Success}" StrokeShape="RoundRectangle 6" Padding="10,4">
+                                <Label Text="{Binding CostInfo}" FontSize="12" FontAttributes="Bold" TextColor="White" />
+                            </Border>
+                        </Grid>
+
+                        <!-- Kolon özeti -->
+                        <CollectionView ItemsSource="{Binding ColumnResults}">
+                            <CollectionView.ItemsLayout>
+                                <GridItemsLayout Orientation="Horizontal" Span="4" HorizontalItemSpacing="4" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ColumnResultItem">
+                                    <Border Stroke="{StaticResource Border}" StrokeShape="RoundRectangle 6" Padding="6,4"
+                                            BackgroundColor="White" HeightRequest="50">
+                                        <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                                            <Label Text="{Binding DisplayLabel}" FontSize="10" FontAttributes="Bold"
+                                                   TextColor="{Binding LabelColor}" HorizontalOptions="Center" />
+                                            <Label Text="{Binding Info}" FontSize="8" TextColor="{StaticResource Muted}"
+                                                   HorizontalOptions="Center" LineBreakMode="TailTruncation" MaxLines="2" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <!-- Kupon detay tablosu -->
+                        <Label Text="📋 KUPON DETAYI" FontSize="11" FontAttributes="Bold" TextColor="{StaticResource Primary}" />
+
+                        <Grid ColumnDefinitions="2*,*,*,*,*" Padding="4,4" BackgroundColor="{StaticResource HeaderBg}">
+                            <Label Grid.Column="0" Text="Maç" FontSize="9" TextColor="White" FontAttributes="Bold" />
+                            <Label Grid.Column="1" Text="A" FontSize="9" TextColor="{StaticResource Success}" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Grid.Column="2" Text="B" FontSize="9" TextColor="{StaticResource Warning}" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Grid.Column="3" Text="C" FontSize="9" TextColor="#3498db" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Grid.Column="4" Text="D" FontSize="9" TextColor="{StaticResource Accent}" FontAttributes="Bold" HorizontalOptions="Center" />
+                        </Grid>
+
+                        <CollectionView ItemsSource="{Binding CouponMatches}">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CouponMatchResultItem">
+                                    <Grid ColumnDefinitions="2*,*,*,*,*" Padding="4,2">
+                                        <Label Grid.Column="0" FontSize="10" TextColor="#2c3e50"
+                                               Text="{Binding Display}" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" FontSize="10" FontAttributes="Bold"
+                                               TextColor="{StaticResource Success}" Text="{Binding SelectionA}" HorizontalOptions="Center" />
+                                        <Label Grid.Column="2" FontSize="10" FontAttributes="Bold"
+                                               TextColor="{StaticResource Warning}" Text="{Binding SelectionB}" HorizontalOptions="Center" />
+                                        <Label Grid.Column="3" FontSize="10" FontAttributes="Bold"
+                                               TextColor="#3498db" Text="{Binding SelectionC}" HorizontalOptions="Center" />
+                                        <Label Grid.Column="4" FontSize="10" FontAttributes="Bold"
+                                               TextColor="{StaticResource Accent}" Text="{Binding SelectionD}" HorizontalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- ===== ALT BAR ===== -->
+        <Grid Grid.Row="2" Padding="10,6" BackgroundColor="{StaticResource DarkBg}" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Label Text="Spor Toto Kupon" FontSize="11" TextColor="#bdc3c7" VerticalOptions="Center" />
+            <Button Grid.Column="1" Text="📥" Command="{Binding LoadCommand}"
+                    BackgroundColor="#34495e" TextColor="White" FontSize="14" Padding="10,4" />
+            <Button Grid.Column="2" Text="🎫" Command="{Binding GenerateCouponCommand}"
+                    BackgroundColor="{StaticResource Accent}" TextColor="White" FontSize="14" FontAttributes="Bold" Padding="10,4" />
+        </Grid>
+
+    </Grid>
+</ContentPage>
